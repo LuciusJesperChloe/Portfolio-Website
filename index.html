@@ -80,6 +80,8 @@ header>*{pointer-events:auto}
 .side.l{left:22px}.side.r{right:22px;width:min(215px,20vw)}
 @media(max-aspect-ratio:8/5){.side.l,.side.r{width:calc(50vw - 46vh - 34px)}}
 @media(max-aspect-ratio:5/4){.side{display:none}}
+/* upright phones and tablets: the two lines sit above and below the name, inside the ring */
+@media(max-aspect-ratio:1/1){.side.l,.side.r{display:block;left:50%;right:auto;width:min(200px,27vh);text-align:center;text-wrap:balance;font-size:clamp(11.5px,1.75vh,16px)}.side.l{top:calc(50% - max(52px,6.6vh));transform:translate(-50%,-100%)}.side.r{top:calc(50% + max(44px,5.6vh));transform:translate(-50%,0)}}
 .foot{position:fixed;bottom:16px;z-index:5;font-size:12px;color:var(--ink);text-shadow:0 0 10px var(--halo);display:flex;align-items:center;gap:7px}
 .foot.l{left:22px}.foot.r{right:20px}
 .foot .pill{height:28px;font-size:12px;padding:0 11px;border-width:1px}
@@ -150,8 +152,8 @@ body.inworks .foot,body.inworks:not(.indetail) #menu{display:none}
 @media(prefers-reduced-motion:reduce){#works,.wcard canvas{transition:none}}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
 #load{position:fixed;left:0;right:0;top:calc(50% + 74px);text-align:center;pointer-events:none;z-index:3;font-size:13px;color:var(--muted);transition:opacity .6s}
+@media(max-width:760px) and (min-aspect-ratio:1/1) and (max-aspect-ratio:8/5){.side{display:none}}
 @media(max-width:760px){
- .side{display:none}
  .pill .lbl{display:none}.pill.ig{width:36px;padding:0;justify-content:center}
  .dcol{width:100%}
  .dmeta{grid-template-columns:1fr}
@@ -501,10 +503,17 @@ const ease=t=>t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2,cl=(v,a=0,b=1)=>Math.max(a,Mat
 const HS=()=>vh*2.4;
 function onScroll(){const y=scrollY;prog=cl(y/HS());yawT=-Math.max(0,y-HS())/vh*.55+(drag?drag.yaw0:0)}
 addEventListener('scroll',onScroll,{passive:true});
-addEventListener('pointermove',e=>{mx=e.clientX/vw*2-1;my=e.clientY/vh*2-1;if(drag&&e.pointerType!=='touch'){const dx=e.clientX-drag.x;if(Math.abs(dx)>4)drag.moved=true;drag.off=dx/vw*2.4}pick(e)});
+// on a touch screen a swipe often ends halfway down, where the character stands without the projects: the way down (or back up) then finishes by itself
+const touchy=matchMedia('(hover:none)');let finger=false,restT=0,lastY=0,down=true;
+function restSoon(){clearTimeout(restT);if(touchy.matches)restT=setTimeout(()=>{if(finger||inDetail||inWorks||fly||prog>=1||prog<=0)return;const on=down?prog>.2:prog>.9;if(!on&&down)return;scrollTo({top:on?Math.ceil(HS()):0,behavior:reducedM.matches?'auto':'smooth'})},170)}
+addEventListener('scroll',()=>{if(scrollY!==lastY){down=scrollY>lastY;lastY=scrollY}restSoon()},{passive:true});
+addEventListener('touchstart',()=>{finger=true;clearTimeout(restT)},{passive:true});for(const n of['touchend','touchcancel'])addEventListener(n,e=>{finger=e.touches.length>0;restSoon()},{passive:true});
+addEventListener('resize',()=>{if(!touchy.matches)return;const whole=prog>=1;onScroll();if(whole&&prog<1&&!inDetail&&!inWorks&&!fly)scrollTo(0,Math.ceil(HS()))});
+addEventListener('pointermove',e=>{mx=e.clientX/vw*2-1;my=e.clientY/vh*2-1;if(drag&&e.pointerType!=='touch'){const dx=e.clientX-drag.x;if(Math.abs(dx)>4)drag.moved=true;drag.off=dx/vw*2.4}if(drag&&drag.touch&&prog>.97){const dx=e.clientX-drag.x;if(drag.side||Math.abs(dx)>10&&Math.abs(dx)>Math.abs(e.clientY-drag.y)){drag.side=1;drag.off=dx/vw*1.5;setHover(-1);return}}pick(e)});
+addEventListener('pointercancel',()=>{if(drag&&drag.touch)drag=null});
 cv.addEventListener('pointerdown',e=>{const row=ringAt(e);if(e.pointerType==='touch'){drag={x:e.clientX,y:e.clientY,moved:false,off:0,touch:1,row:-1};return}drag={x:e.clientX,y:e.clientY,moved:false,off:0,row}});
 function ringAt(e){if(prog<.97)return -1;v2.set(e.clientX/vw*2-1,-(e.clientY/vh*2-1));ray.setFromCamera(v2,cam);const h=ray.intersectObjects(cards,false)[0];return h?h.object.userData.row:-1}
-addEventListener('pointerup',e=>{if(!drag)return;const d=drag;drag=null;if(d.touch){d.moved=Math.hypot(e.clientX-d.x,e.clientY-d.y)>8}if(d.row>=0)rowOff[d.row]-=d.off;else baseOff+=d.off;if(!d.moved&&prog>.97){pick(e);if(hover>=0)open(hover)}});
+addEventListener('pointerup',e=>{if(!drag)return;const d=drag;drag=null;if(d.touch){d.moved=d.side||Math.hypot(e.clientX-d.x,e.clientY-d.y)>8}if(d.row>=0)rowOff[d.row]-=d.off;else baseOff+=d.off;if(!d.moved&&prog>.97){pick(e);if(hover>=0)open(hover)}});
 let baseOff=0;
 const ray=new T.Raycaster(),v2=new T.Vector2(),tipC=tip.querySelector('canvas').getContext('2d');
 function pick(e){if(inDetail||inWorks||prog<.97){setHover(-1);return}v2.set(e.clientX/vw*2-1,-(e.clientY/vh*2-1));ray.setFromCamera(v2,cam);const h=ray.intersectObjects(cards,false)[0];
@@ -569,13 +578,14 @@ function closeWorks(){if(!inWorks||fly)return;pop();if(Math.abs(scrollY-worksY)>
 // the buttons: first a picture, then the work. A second click, key or wheel turn in between does the work at once
 let soonF=null;const soonNow=()=>{const f=soonF;soonF=null;if(f)f()},soon=f=>{soonF=f;requestAnimationFrame(()=>setTimeout(soonNow,0))};
 document.getElementById('back3d').onclick=()=>{if(inWorks&&!fly&&!soonF)soon(closeWorks)};
-document.getElementById('allworks').onclick=()=>{if(inWorks||fly||soonF)return;document.body.classList.add('inworks');soon(openWorks)};
+let diving=false;function dive(){diving=true;scrollTo(0,Math.ceil(HS()));const from=performance.now(),look=()=>{if(canFly()&&sp>.985||performance.now()-from>6000){diving=false;openWorks()}else requestAnimationFrame(look)};look()}
+document.getElementById('allworks').onclick=()=>{if(inWorks||fly||soonF||diving)return;document.body.classList.add('inworks');if(touchy.matches&&flyers.length&&!reducedM.matches&&!canFly()){dive();return}soon(openWorks)};
 // lays the closed grid out ahead of time, one more card per idle moment, and leaves it laid out but invisible (visibility:hidden: not painted, not clickable, not focusable)
 Promise.all([figIn,fontsIn]).then(async()=>{const idle=()=>new Promise(r=>window.requestIdleCallback?requestIdleCallback(r,{timeout:500}):setTimeout(r,60));
  for(let n=0;n<=N;n++){await idle();if(inWorks||fly||soonF||works.style.display==='block')return;works.style.visibility='hidden';works.style.display='block';tiles.forEach(({b},i)=>b.style.display=i<n?'':'none');works.offsetHeight;if(n<N){tiles.forEach(({b})=>b.style.display='');works.style.display='none';works.style.visibility=''}}});
 // ---------- the flight: panels leave the wall, circle the figure once and land on their places in the grid; backwards on the way home ----------
 let flyR=[];addEventListener('resize',()=>flyR=[]);works.addEventListener('scroll',()=>flyR=[],{passive:true});
-const FLY=1.9,s01=x=>{x=cl(x);return x*x*(3-2*x)};
+const FLY=1.9,FLYP=2.5,s01=x=>{x=cl(x);return x*x*(3-2*x)};
 function clearFly(){fly=null;wallF=1;cards.forEach(m=>m.userData.fly=false);flyG.visible=false;fxEl.style.opacity=''}
 function startFly(dir){flyR=[];// for every project, the copy on the wall that is nearest to the middle of the view takes off
  cam.updateMatrixWorld();const best=[],q=new T.Vector3();for(const m of cards){m.userData.fly=false;const a=Math.PI+m.userData.k*cstep+m.parent.rotation.y;q.set(GR*Math.sin(a),m.position.y,GR*Math.cos(a)).project(cam);const d=(q.z>1?50:0)+Math.hypot(q.x,q.y*.8),i=m.userData.idx;if(!best[i]||d<best[i].d)best[i]={d,m}}
@@ -583,19 +593,19 @@ function startFly(dir){flyR=[];// for every project, the copy on the wall that i
  [...flyers].sort((a,b)=>a.p0-b.p0).forEach((f,n)=>{f.p1=(n+.5)/N*2*Math.PI;f.y1=[-.30,.42,1.14][n%3]});
  fly={dir,q:dir>0?0:1};flyG.visible=true;flyAt(fly.q);works.classList.add('on','fly')}
 const V3=()=>new T.Vector3(),fN=V3(),fR=V3(),fU=V3(),fP=V3(),fT=V3(),cR=V3(),cU=V3(),cB=V3(),fC=V3();
-function flyAt(q){cam.updateMatrixWorld();cam.matrixWorld.extractBasis(cR,cU,cB);const box=flyR.box||(flyR.box=cv.getBoundingClientRect()),D=3.1,hh=D*Math.tan(cam.fov*Math.PI/360),hw=hh*cam.aspect,s=s01((q-.42)/.36);
+function flyAt(q){cam.updateMatrixWorld();cam.matrixWorld.extractBasis(cR,cU,cB);const box=flyR.box||(flyR.box=cv.getBoundingClientRect()),D=3.1,hh=D*Math.tan(cam.fov*Math.PI/360),hw=hh*cam.aspect,s=s01((q-.42)/.36),up=vw<vh,RO=up?1.2:2.15,PW=up?.72:1.02;
  wallF=1-s01(q/.2);flyU.value=1-s01((q-.72)/.25);cards.forEach(m=>{const o=m.userData.fly?0:wallF*(m.userData.a??1);m.material.opacity=o;m.material.depthWrite=o>.98;m.visible=o>.01});fxEl.style.opacity=1-s;veil.material.uniforms.a.value=s;veil.visible=s>0;veil.material.uniforms.c.value.lerpColors(vL,vD,TH.value);works.style.opacity=s01((q-.70)/.28);
- const ord=[];flyers.forEach((f,i)=>{const p=cl((q-f.dl)/(1-.13)),a=s01(p/.36),e=s01(p/.88),c=s01((p-.56)/.44),ph=lerp(f.p0,f.p1,a)+2*Math.PI*e,ro=lerp(f.r0,2.15,a),sn=Math.sin(ph),cs=Math.cos(ph);
+ const ord=[];flyers.forEach((f,i)=>{const p=cl((q-f.dl)/(1-.13)),a=s01(p/.36),e=s01(p/.88),c=s01((p-.56)/.44),ph=lerp(f.p0,f.p1,a)+2*Math.PI*e,ro=lerp(f.r0,RO,a),sn=Math.sin(ph),cs=Math.cos(ph);
   fP.set(-.05+ro*sn,lerp(f.y,f.y1,a),-1.1+ro*cs);
   // faces the room on the wall, the visitor in flight, and lies flat on the screen at the end
   fT.copy(cam.position).sub(fP).normalize();fT.x+=sn*.8;fT.normalize();fN.set(-Math.sin(f.a),0,-Math.cos(f.a)).lerp(fT,a).lerp(cB,c).normalize();fU.set(0,1,0).lerp(cU,c);fR.crossVectors(fU,fN).normalize();fU.crossVectors(fN,fR);
   const R=flyR[i]||(flyR[i]=tiles[i].k.getBoundingClientRect());let w1=.62*2*hw,h1=w1/SHAPE,x=0,y=-hh-h1;if(R.width){w1=R.width/box.width*2*hw;h1=R.height/box.height*2*hh;x=((R.left+R.width/2-box.left)/box.width*2-1)*hw;y=Math.max(-hh-h1*1.1,Math.min(hh+h1*1.1,(1-(R.top+R.height/2-box.top)/box.height*2)*hh))}
-  fT.copy(cam.position).addScaledVector(cB,-D).addScaledVector(cR,x).addScaledVector(cU,y);fP.lerp(fT,c);const w=lerp(lerp(cw*GR,1.02,a),w1,c),h=lerp(lerp(ch,1.02/1.7186,a),h1,c),kv=lerp(lerp(1/GR,.16,a),0,c),A=f.m.geometry.attributes.position;
+  fT.copy(cam.position).addScaledVector(cB,-D).addScaledVector(cR,x).addScaledVector(cU,y);fP.lerp(fT,c);const w=lerp(lerp(cw*GR,PW,a),w1,c),h=lerp(lerp(ch,PW/1.7186,a),h1,c),kv=lerp(lerp(1/GR,.16,a),0,c),A=f.m.geometry.attributes.position;
   for(let j=0;j<A.count;j++){const u=(j%13)/12-.5,v=j<13?.5:-.5,t=u*w,X=kv>1e-4?Math.sin(t*kv)/kv:t,Z=kv>1e-4?(1-Math.cos(t*kv))/kv:0;fC.copy(fP).addScaledVector(fR,X).addScaledVector(fU,v*h).addScaledVector(fN,Z);A.setXYZ(j,fC.x,fC.y,fC.z)}
   A.needsUpdate=true;ord.push([fC.copy(fP).sub(cam.position).dot(cB),f.m])});ord.sort((a,b)=>a[0]-b[0]).forEach((o,n)=>o[1].renderOrder=10+n)}
 function endFly(drawn){const d=fly.dir;flyR=[];if(d>0){flyAt(1);if(!drawn)ren.render(scene,cam);tiles.forEach(({b,k},i)=>{const R=k.getBoundingClientRect();if(!b.hidden&&R.top<innerHeight+300)drawTile(i)});fly=null;works.classList.remove('fly');works.style.opacity='';worksAt=0;document.getElementById('worksT').focus({preventScroll:true})}
  else{flyAt(0);inWorks=false;clearFly();cards.forEach(m=>{m.material.opacity=1;m.material.depthWrite=m.visible=true});works.style.visibility='hidden';works.style.opacity='';works.classList.remove('on','fly');document.body.classList.remove('inworks');document.getElementById('allworks').focus({preventScroll:true})}}
-function stepFly(dt){fly.q=cl(fly.q+fly.dir*Math.min(dt,.06)/FLY);if(fly.dir>0?fly.q>=1:fly.q<=0)endFly(true);else flyAt(fly.q)}
+function stepFly(dt){fly.q=cl(fly.q+fly.dir*Math.min(dt,.06)/(vw<vh?FLYP:FLY));if(fly.dir>0?fly.q>=1:fly.q<=0)endFly(true);else flyAt(fly.q)}
 // any click, key or wheel turn goes straight to the end
 for(const n of['pointerdown','keydown','wheel'])addEventListener(n,e=>{soonNow();if(!fly)return;if(n!=='pointerdown'&&e.cancelable)e.preventDefault();if(n==='keydown')e.stopImmediatePropagation();endFly()},{capture:true,passive:false});
 document.getElementById('home').onclick=e=>{e.preventDefault();if(inDetail)close();if(inWorks){closeWorks();if(fly)endFly()}scrollTo({top:0,behavior:'smooth'})};
@@ -667,8 +677,8 @@ async function prepare(){await rest();starsIn=startStars();const {RoomEnvironmen
   await new Promise(r=>{warmed=r;warmQ.push(...list)});list.forEach(o=>o.visible=true);figOn=true}}catch(e){console.warn('avatar failed',e)}
  mark('figure');figDone();await room;await rest();try{await ren.compileAsync(flyG,cam,scene)}catch(e){}}
 let last=0,fno=0,inGal=false;function frame(now){requestAnimationFrame(frame);const dt=last?(now-last)/1000:0;last=now;if(inWorks&&!fly&&now>worksAt){theme(dt);return}if(inDetail&&now>detAt&&thL===thT&&!dirty)return;dirty=false;if(!fly)pace(dt);const t=(now-t0)/1000,reduce=matchMedia('(prefers-reduced-motion:reduce)').matches;
- sp=lerp(sp,prog,.085);const ps=sp;smx=lerp(smx,mx,.05);smy=lerp(smy,my,.05);
- const off=baseOff+(drag&&!drag.touch&&drag.row<0?drag.off:0);yaw=lerp(yaw,yawT-off,.07);
+ sp=lerp(sp,prog,diving?1-Math.exp(-5.3*Math.min(dt,.1)):.085);const ps=sp;smx=lerp(smx,mx,.05);smy=lerp(smy,my,.05);
+ const off=baseOff+(drag&&drag.row<0?drag.off:0);yaw=lerp(yaw,yawT-off,.07);
  // intro: cards pop in ring by ring, background warms
  theme(dt);if((sp>.45)!==inGal){inGal=!inGal;document.body.classList.toggle('ingal',inGal)}
  const settle=cl((ps-.55)/.35);
@@ -682,7 +692,7 @@ let last=0,fno=0,inGal=false;function frame(now){requestAnimationFrame(frame);co
  cam.position.set(smx*.12*b,y-smy*.06*b,z);cam.rotation.set(pitch-smy*.02*b,-smx*.035*b,roll);
  if(roomOn&&roomK<1)roomK=Math.min(1,roomK+dt/.6);const ga=cl((ps-.5)/.2)*roomK,gf=cl((ps-.04)/.25)*roomK;fadeMats.forEach(m=>{m.opacity=ga;m.depthWrite=ga>.98;m.visible=ga>.003});floorMats.forEach(m=>{m.opacity=gf;m.depthWrite=gf>.98;m.visible=gf>.003});if(bloomMat){bloomMat.opacity=ga;bloomMat.visible=ga>.003}
  bg.style.opacity=1-cl((ps-.45)/.2);hero.style.opacity=sideL.style.opacity=sideR.style.opacity=1-cl(ps/.08);
- hintTxt.textContent=ps>.95?(vw<=760?'Drag to spin · tap a work':'Drag a ring to spin it · hover a work to see the case'):'Scroll to step into my work';
+ hintTxt.textContent=ps>.95?(vw<=760?'Swipe to spin · tap a work':'Drag a ring to spin it · hover a work to see the case'):'Scroll to step into my work';
  // standing figure follows the cursor
  if(rig&&person.visible)rig.update(t,Math.min(.05,dt),window.__look?window.__look[0]:mx,window.__look?window.__look[1]:my);person.visible=starFig?(figOn||GATH.value>=0)&&cl((ps-.04)/.25)>.3:figOn&&gf>.3;if(person.visible)starStep(t,dt,ps);
  if(prog<.97&&hover>=0)setHover(-1);if(fly)stepFly(dt);
