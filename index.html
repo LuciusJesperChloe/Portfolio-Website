@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <script>try{if(localStorage.getItem('lucius-projects')==='light')document.documentElement.classList.add('plight')}catch(e){}
 {const light=document.documentElement.classList.contains('plight')?'light':'dark',add=(href,as,x)=>{const l=document.createElement('link');l.rel='preload';l.as=as;l.href=href;Object.assign(l,x);document.head.append(l);return l};let gone=0;
-window.__rest=()=>{if(gone++)return;for(const n of ["luai","onboarding","offer-designer","employee-records","purchase-request","stock-count","supplier-updates","dashboards","why","forecast","policy","ai-match","ai-analyst","control-center","identity"])add('img/small/'+n+'-'+light+'.webp','image');for(const f of['stars.txt','figure-v2.txt','fig/v3_head.webp','fig/v3_shell.webp','fig/v3_strands.webp','fig/v3_body.webp','fig/body2_n.webp'])add(f,'fetch',{crossOrigin:'anonymous'});for(const f of ["loaders/GLTFLoader.js","utils/BufferGeometryUtils.js","environments/RoomEnvironment.js"]){const l=document.createElement('link');l.rel='modulepreload';l.href='https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/'+f;document.head.append(l)}add('terrain.txt','fetch',{crossOrigin:'anonymous',fetchPriority:'low'});add('terrain.webp','image',{crossOrigin:'anonymous',fetchPriority:'low'})};
+window.__rest=()=>{if(gone++)return;for(const n of ["luai","onboarding","offer-designer","employee-records","purchase-request","stock-count","supplier-updates","dashboards","why","forecast","policy","ai-match","ai-analyst","control-center","identity"])add('img/small/'+n+'-'+light+'.webp','image');for(const f of['stars.txt','figure-v3.txt','fig/v3_head.webp','fig/v3_shell.webp','fig/v4_strands.webp','fig/v3_body.webp','fig/body2_n.webp'])add(f,'fetch',{crossOrigin:'anonymous'});for(const f of ["loaders/GLTFLoader.js","utils/BufferGeometryUtils.js","environments/RoomEnvironment.js"]){const l=document.createElement('link');l.rel='modulepreload';l.href='https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/'+f;document.head.append(l)}add('terrain.txt','fetch',{crossOrigin:'anonymous',fetchPriority:'low'});add('terrain.webp','image',{crossOrigin:'anonymous',fetchPriority:'low'})};
 const all=add('img/all-'+light+'.webp','image',{fetchPriority:'high'});all.onload=all.onerror=()=>__rest();setTimeout(__rest,2500)}
 </script>
 <title>Lucius — Automation engineer</title>
@@ -154,6 +154,7 @@ body.inworks .foot,body.inworks:not(.indetail) #menu{display:none}
 #load{position:fixed;left:0;right:0;top:calc(50% + 74px);text-align:center;pointer-events:none;z-index:3;font-size:13px;color:var(--muted);transition:opacity .6s}
 @media(max-width:760px) and (min-aspect-ratio:1/1) and (max-aspect-ratio:8/5){.side{display:none}}
 @media(max-width:760px){
+
  .pill .lbl{display:none}.pill.ig{width:36px;padding:0;justify-content:center}
  .dcol{width:100%}
  .dmeta{grid-template-columns:1fr}
@@ -492,7 +493,7 @@ async function makeTerrain(mat){try{
 }catch(e){console.warn('terrain failed',e)}}
 
 // figure: realistic avatar of Lucius, loaded below (rigged mesh + motion-captured walk)
-const person=new T.Group(),FIGURE='figure-v2.txt';let rig=null;
+const person=new T.Group(),FIGURE='figure-v3.txt';let rig=null;
 
 // ---------- state ----------
 let vw=1,vh=1,prog=0,sp=0,yaw=0,yawT=0,drag=null,mx=0,my=0,smx=0,smy=0,t0=performance.now(),hover=-1,inDetail=false,inWorks=false,fly=null,wallF=1,cur=0;
@@ -631,21 +632,34 @@ const rest=()=>new Promise(r=>requestAnimationFrame(()=>setTimeout(r,0)));
 const SET={value:0},GATH={value:0},STT={value:0},SPX={value:1};let starFig=null,setAt=0,seenAt=0;
 // how far the real surface has grown at a height: the same sum in the stars and in the character's own shaders
 const GROW='float grow(float y,float k){return k*1.9-y*.62;}\n';
+// ---------- wind ----------
+// uW: x how strongly the air turns round the head (its sign is the direction), y the time, z how much it flutters. uWs: the same gust from the side, as the head sees it
+const WIND={value:new T.Vector3()},WSIDE={value:new T.Vector3()};let hairM=null;
+const BLOW=`uniform vec3 uW,uWs;vec3 blow(vec3 p,float tip){vec2 rd=normalize(p.xz-vec2(.002,-.05)+1e-5);float a=abs(uW.x),ph=dot(p,vec3(31.,19.,27.)),f=sin(uW.y*12.-ph)*.6+sin(uW.y*19.+ph*1.7)*.4;
+ vec3 d=vec3(rd.y,0.,-rd.x)*uW.x*.050+uWs*.034;d+=vec3(rd.x,.0,rd.y)*a*(.012+.010*f);d*=1.+uW.z*.38*f;d.y+=a*(.020+.012*f);
+ d.xz-=rd*min(0.,dot(d.xz,rd))*.85;return d*tip;}\n`;
+const wSpring=(()=>{let x=0,v=0;return(to,dt)=>{for(let i=0;i<4;i++){const h=dt/4;v+=(70*(to-x)-4.6*v)*h;x+=v*h}return x}})();
+let ry0=null;function wind(t,dt,still){let to=0;const ry=rings.reduce((s,g)=>s+g.rotation.y,0)/rings.length;
+ if(fly){const k=cl(fly.q/.80);to=Math.sign(fly.dir)*Math.pow(Math.sin(Math.PI*k),.6)}else if(dt>0&&ry0!==null&&sp>.6){const v=(ry-ry0)/dt;to=Math.abs(v)<.12?0:Math.max(-.6,Math.min(.6,(v-Math.sign(v)*.12)*.55))}ry0=ry;
+ if(still){WIND.value.set(0,0,0);WSIDE.value.set(0,0,0);return}
+ const x=Math.max(-1.25,Math.min(1.25,wSpring(to,Math.min(dt,.05))));WIND.value.set(Math.abs(x)<.002?0:x,t%600,Math.min(1,Math.abs(x)*1.4));
+ // the panels cross in front of the figure from left to right when they turn this way, so that is where the gust goes
+ if(hairM){WSIDE.value.set(x,0,0).transformDirection(hairM.matrixWorld.clone().invert()).multiplyScalar(Math.abs(x))}}
 function settle(m,n){const was=m.onBeforeCompile;m.customProgramCacheKey=()=>'fig-'+n;m.onBeforeCompile=(sh,r_)=>{was.call(m,sh,r_);sh.uniforms.uSet=SET;
  sh.vertexShader='varying vec3 vSet;\n'+sh.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvSet=position;');
  sh.fragmentShader='uniform float uSet;varying vec3 vSet;\n'+GROW+sh.fragmentShader.replace('#include <clipping_planes_fragment>',`#include <clipping_planes_fragment>
  float lit_=0.;if(uSet<1.){vec3 c_=floor(vSet*230.);float n_=fract(sin(dot(c_,vec3(12.9898,78.233,37.719)))*43758.5453),g_=grow(vSet.y,uSet)-n_*.5;if(g_<0.)discard;lit_=1.-smoothstep(0.,.22,g_);}`).replace('#include <opaque_fragment>','outgoingLight+=vec3(.55,.68,1.)*lit_*lit_*1.1;\n#include <opaque_fragment>')};m.needsUpdate=true}
-async function loadStars(){const q=await fetch('stars.txt');if(!q.ok)throw Error('stars '+q.status);const D=new Uint8Array(await new Response(new Blob([Uint8Array.from(atob(await q.text()),c=>c.charCodeAt(0))]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer()),hl=new DataView(D.buffer).getUint32(0,true),{n,B,jn,lo,tint}=JSON.parse(new TextDecoder().decode(D.subarray(4,4+hl))),p=k=>D.subarray(4+hl+k*n,4+hl+k*n+n);
+async function loadStars(){const q=await fetch('stars.txt');if(!q.ok)throw Error('stars '+q.status);const D=new Uint8Array(await new Response(new Blob([Uint8Array.from(atob(await q.text()),c=>c.charCodeAt(0))]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer()),hl=new DataView(D.buffer).getUint32(0,true),{n,B,jn,lo,tint,hi}=JSON.parse(new TextDecoder().decode(D.subarray(4,4+hl))),p=k=>D.subarray(4+hl+k*n,4+hl+k*n+n);
  const root=new T.Group(),bs=B.map(([name,,j,t,q_,s])=>{const o=j?new T.Bone():new T.Object3D();o.name=name;if(t)o.position.fromArray(t);if(q_)o.quaternion.fromArray(q_);if(s)o.scale.fromArray(s);return o});B.forEach((b,i)=>(b[1]<0?root:bs[b[1]]).add(bs[i]));root.updateMatrixWorld(true);
  const sk=new T.Skeleton(jn.map(i=>bs[i]));sk.computeBoneTexture();
- const pos=new Float32Array(n*3),nor=new Float32Array(n*3),col=new Float32Array(n*3),bn=new Float32Array(n*4),at=[0,0,0],v=new T.Vector3();let sd=11;const rnd=()=>(sd=sd*16807%2147483647)/2147483647;
+ const pos=new Float32Array(n*3),nor=new Float32Array(n*3),col=new Float32Array(n*3),bn=new Float32Array(n*4),hr=new Float32Array(n),at=[0,0,0],v=new T.Vector3();let sd=11;const rnd=()=>(sd=sd*16807%2147483647)/2147483647;
  for(let i=0;i<n;i++){for(let d=0;d<3;d++){let x=p(d*2)[i]|p(d*2+1)[i]<<8;at[d]+=x&1?-(x+1>>1):x>>1;pos[i*3+d]=lo[d]+at[d]/1000}
   const o=p(6)[i],a=(o>>4)/7.5-1,b=(o&15)/7.5-1;v.set(a,b,1-Math.abs(a)-Math.abs(b));if(v.z<0){v.x=(1-Math.abs(b))*(a<0?-1:1);v.y=(1-Math.abs(a))*(b<0?-1:1)}v.normalize().toArray(nor,i*3);
-  const c=p(7)[i],l=.62+.55*(c&15)/15,t=tint[c>>4],w=[.80,.88,1];for(let d=0;d<3;d++)col[i*3+d]=l*(w[d]*.5+t[d]*.5);bn.set([p(8)[i],p(9)[i],p(10)[i]/15,rnd()],i*4)}
- const g=new T.BufferGeometry();g.setAttribute('position',new T.BufferAttribute(pos,3));g.setAttribute('normal',new T.BufferAttribute(nor,3));g.setAttribute('aC',new T.BufferAttribute(col,3));g.setAttribute('aB',new T.BufferAttribute(bn,4));
- const m=new T.ShaderMaterial({transparent:true,depthWrite:false,blending:T.AdditiveBlending,uniforms:{bt:{value:sk.boneTexture},uSet:SET,uG:GATH,uT:STT,uP:SPX},vertexShader:GROW+`uniform highp sampler2D bt;uniform float uSet,uG,uT,uP;attribute vec3 aC;attribute vec4 aB;varying vec3 vC;
+  const c=p(7)[i];hr[i]=(hi||[]).includes(c>>4)?1:0;const l=.62+.55*(c&15)/15,t=tint[c>>4],w=[.80,.88,1];for(let d=0;d<3;d++)col[i*3+d]=l*(w[d]*.5+t[d]*.5);bn.set([p(8)[i],p(9)[i],p(10)[i]/15,rnd()],i*4)}
+ const g=new T.BufferGeometry();g.setAttribute('position',new T.BufferAttribute(pos,3));g.setAttribute('normal',new T.BufferAttribute(nor,3));g.setAttribute('aC',new T.BufferAttribute(col,3));g.setAttribute('aB',new T.BufferAttribute(bn,4));g.setAttribute('aH',new T.BufferAttribute(hr,1));
+ const m=new T.ShaderMaterial({transparent:true,depthWrite:false,blending:T.AdditiveBlending,uniforms:{uW:WIND,uWs:WSIDE,bt:{value:sk.boneTexture},uSet:SET,uG:GATH,uT:STT,uP:SPX},vertexShader:GROW+BLOW+`uniform highp sampler2D bt;uniform float uSet,uG,uT,uP;attribute vec3 aC;attribute vec4 aB;attribute float aH;varying vec3 vC;
 mat4 bone(float i){int s=textureSize(bt,0).x,j=int(i)*4,x=j%s,y=j/s;return mat4(texelFetch(bt,ivec2(x,y),0),texelFetch(bt,ivec2(x+1,y),0),texelFetch(bt,ivec2(x+2,y),0),texelFetch(bt,ivec2(x+3,y),0));}
-void main(){mat4 M=bone(aB.x)*aB.z+bone(aB.y)*(1.-aB.z);vec4 w=M*vec4(position,1.);vec3 N=normalize(mat3(M)*normal);float s=aB.w,s2=fract(s*91.7),s3=fract(s*367.3);
+void main(){mat4 M=bone(aB.x)*aB.z+bone(aB.y)*(1.-aB.z);float k_=smoothstep(1.74,1.50,position.y)*aH;vec4 w=M*vec4(position+blow(position,k_*k_),1.);vec3 N=normalize(mat3(M)*normal);float s=aB.w,s2=fract(s*91.7),s3=fract(s*367.3);
  // every star drifts in from the sky around the figure to its place
  float k=clamp(uG*1.5-s*.5,0.,1.);k=1.-pow(1.-k,3.);vec3 far=vec3(s-.5,s2*.7,s3-.5)*3.2;w.xyz+=far*(1.-k)+vec3(sin(uT*.9+s*40.),cos(uT*.7+s2*40.),sin(uT*.8+s3*40.))*.0025;
  vec4 e=viewMatrix*w;vec3 V=normalize(cameraPosition-w.xyz);float f=dot(N,V),face=smoothstep(-.12,.35,f),rim=pow(1.-clamp(f,0.,1.),2.5)*step(0.,f),tw=.72+.28*sin(uT*(1.2+s2*2.6)+s*50.);
@@ -695,7 +709,7 @@ let last=0,fno=0,inGal=false;function frame(now){requestAnimationFrame(frame);co
  hintTxt.textContent=ps>.95?(vw<=760?'Swipe to spin · tap a work':'Drag a ring to spin it · hover a work to see the case'):'Scroll to step into my work';
  // standing figure follows the cursor
  if(rig&&person.visible)rig.update(t,Math.min(.05,dt),window.__look?window.__look[0]:mx,window.__look?window.__look[1]:my);person.visible=starFig?(figOn||GATH.value>=0)&&cl((ps-.04)/.25)>.3:figOn&&gf>.3;if(person.visible)starStep(t,dt,ps);
- if(prog<.97&&hover>=0)setHover(-1);if(fly)stepFly(dt);
+ if(prog<.97&&hover>=0)setHover(-1);if(fly)stepFly(dt);wind(t,dt,reduce);
  if(warmQ.length)warm();
  if(fno++%3===0&&person.visible)ren.shadowMap.needsUpdate=true;// the figure moves slowly, so its shadow can refresh every third frame
  ren.render(scene,cam)}
@@ -739,8 +753,8 @@ function makeRig(av){
  const palm={};{const P=n=>B[n]&&wp(B[n]);for(const s of'LR'){const w=P('Bip01_'+s+'_Hand'),i=P('Bip01_'+s+'_Finger1'),k=P('Bip01_'+s+'_Finger4'),th=P('Bip01_'+s+'_Finger02')||P('Bip01_'+s+'_Finger01')||P('Bip01_'+s+'_Finger0');if(!w||!i||!k||!th){palm[s]=0;continue}const x=k.clone().sub(i).normalize(),d=i.clone().add(k).multiplyScalar(.5).sub(w).normalize(),n=x.clone().cross(d);palm[s]=n.dot(th.clone().sub(i))>0?1:-1;palm[s]*=x.clone().cross(d).dot(n)>0?1:-1}}
  // cloth and hair trail behind the body
  const U={hair:{value:V(0,0,0)},hem:{value:0},leg:{value:V(0,0,0)}};
- const dress=root=>root.traverse(o=>{if(!o.isMesh)return;const m=o.material,n=(m.name||'').replace(/\.\d+$/,'');const add=(decl,body)=>{const was=m.onBeforeCompile;m.customProgramCacheKey=()=>'fig-'+n;m.onBeforeCompile=(sh,r_)=>{if(was)was.call(m,sh,r_);Object.assign(sh.uniforms,{uHair:U.hair,uHem:U.hem,uLeg:U.leg});sh.vertexShader='uniform vec3 uHair;uniform float uHem;uniform vec3 uLeg;\n'+sh.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\n'+body)};m.needsUpdate=true};
-  if(n==='hair'||n==='haircap')add('','float k_=smoothstep(1.74,1.52,position.y);transformed+=uHair*k_*k_;');
+ const dress=root=>root.traverse(o=>{if(!o.isMesh)return;const m=o.material,n=(m.name||'').replace(/\.\d+$/,'');const add=(decl,body)=>{const was=m.onBeforeCompile;m.customProgramCacheKey=()=>'fig-'+n;m.onBeforeCompile=(sh,r_)=>{if(was)was.call(m,sh,r_);Object.assign(sh.uniforms,{uHair:U.hair,uHem:U.hem,uLeg:U.leg,uW:WIND,uWs:WSIDE});sh.vertexShader=decl+'uniform vec3 uHair;uniform float uHem;uniform vec3 uLeg;\n'+sh.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\n'+body)};m.needsUpdate=true};
+  if(n==='hair'||n==='haircap'){if(n==='hair')hairM=o;add(BLOW,'float k_=smoothstep(1.74,1.50,position.y);k_*=k_;'+(n==='hair'?'if(uv.x>.5)k_=max(k_*.8,uv.y*uv.y);':'k_*=.45;')+'transformed+=uHair*k_+blow(position,k_);')}
   // the orange light behind the figure must not shine through gaps in the hair
   if(n==='head'||n==='haircap'){const w0=m.onBeforeCompile;m.customProgramCacheKey=()=>'fig-'+n;m.onBeforeCompile=(sh,r_)=>{w0.call(m,sh,r_);sh.fragmentShader=sh.fragmentShader.replace('#include <lights_fragment_end>','#include <lights_fragment_end>\nreflectedLight.directDiffuse.r=min(reflectedLight.directDiffuse.r,reflectedLight.directDiffuse.g*'+(n==='head'?'2.1':'1.7')+');')};m.needsUpdate=true}
   if(n==='sweater')add('','float k_=smoothstep(1.34,.96,position.y)*smoothstep(.245,.19,abs(position.x));float a_=uHem*k_;float c_=cos(a_),s_=sin(a_);transformed.xz=vec2(c_*transformed.x+s_*transformed.z,-s_*transformed.x+c_*transformed.z);');
