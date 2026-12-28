@@ -1,0 +1,3 @@
+three.js, three-extras.js: Three.js r160, MIT License, Copyright 2010-2023 three.js authors, https://threejs.org (only the parts this site uses)
+inter.woff2: Inter, SIL Open Font License 1.1, Copyright The Inter Project Authors, https://github.com/rsms/inter (Latin characters only)
+serif.woff2, serif-italic.woff2: Instrument Serif, SIL Open Font License 1.1, Copyright The Instrument Serif Project Authors, https://github.com/Instrument/instrument-serif (Latin characters only)

@@ -4,8 +4,14 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <script>try{if(localStorage.getItem('lucius-projects')==='light')document.documentElement.classList.add('plight')}catch(e){}
-{const light=document.documentElement.classList.contains('plight')?'light':'dark',add=(href,as,x)=>{const l=document.createElement('link');l.rel='preload';l.as=as;l.href=href;Object.assign(l,x);document.head.append(l);return l};let gone=0;
-window.__rest=()=>{if(gone++)return;for(const n of ["luai","onboarding","offer-designer","employee-records","purchase-request","stock-count","supplier-updates","dashboards","why","forecast","policy","ai-match","ai-analyst","control-center","identity"])add('img/small/'+n+'-'+light+'.webp','image');for(const f of['stars.txt','figure-v3.txt','fig/v3_head.webp','fig/v3_shell.webp','fig/v4_strands.webp','fig/v3_body.webp','fig/body2_n.webp'])add(f,'fetch',{crossOrigin:'anonymous'});for(const f of ["loaders/GLTFLoader.js","utils/BufferGeometryUtils.js","environments/RoomEnvironment.js"]){const l=document.createElement('link');l.rel='modulepreload';l.href='https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/'+f;document.head.append(l)}add('terrain.txt','fetch',{crossOrigin:'anonymous',fetchPriority:'low'});add('terrain.webp','image',{crossOrigin:'anonymous',fetchPriority:'low'})};
+{const light=document.documentElement.classList.contains('plight')?'light':'dark',add=(href,as,x)=>{const l=document.createElement('link');l.rel='preload';l.as=as;l.href=href.startsWith('img/all-')?href:__pic(href);Object.assign(l,x);document.head.append(l);return l};let gone=0;
+// the small .avif pictures where the browser can show them, the .webp ones otherwise
+const ext=window.__ext=new Promise(r=>{const t=new Image(),is=ok=>{window.__pic=u=>ok?u.replace(/\.webp$/,'.avif'):u;r()};t.onload=()=>is(t.width===1);t.onerror=()=>is(false);t.src='data:image/avif;base64,AAAAIGZ0eXBhdmlmAAAAAGF2aWZtaWYxbWlhZk1BMUIAAADrbWV0YQAAAAAAAAAhaGRscgAAAAAAAAAAcGljdAAAAAAAAAAAAAAAAAAAAAAOcGl0bQAAAAAAAQAAAB5pbG9jAAAAAEQAAAEAAQAAAAEAAAETAAAAIQAAAChpaW5mAAAAAAABAAAAGmluZmUCAAAAAAEAAGF2MDFDb2xvcgAAAABqaXBycAAAAEtpcGNvAAAAFGlzcGUAAAAAAAAAAQAAAAEAAAAQcGl4aQAAAAADCAgIAAAADGF2MUOBAAwAAAAAE2NvbHJuY2x4AAEADQAGgAAAABdpcG1hAAAAAAAAAAEAAQQBAoMEAAAAKW1kYXQSAAoIGAAGiAhoNCAyExxHh4Xd0000wsAAAJA1jjx+iFA='});
+// Order: the cards and the star figure first, then the figure and the ground, once most cards are in (or after three seconds).
+// Files are asked for early here; __get hands over the one on its way, or asks for it.
+let open2;const later=window.__later=new Promise(r=>open2=r);let inCards=0;
+const early={},get=(f,priority)=>{const u=__pic(f);early[u]=fetch(u,{priority:priority||'auto'});early[u].catch(()=>{})};window.__get=async f=>{const u=__pic(f);if(!early[u])await later;const r=early[u];delete early[u];return r?r.catch(()=>fetch(u)):fetch(u)};
+window.__rest=()=>{if(gone++)return;ext.then(()=>{for(const n of ["luai","onboarding","offer-designer","employee-records","purchase-request","stock-count","supplier-updates","dashboards","why","forecast","policy","ai-match","ai-analyst","control-center","identity"]){const l=add('img/small/'+n+'-'+light+'.webp','image',{fetchPriority:'high'});l.onload=l.onerror=()=>{if(++inCards===10)open2()}}get('stars.txt');setTimeout(open2,3000);later.then(()=>{for(const f of['figure-v3.txt','fig/v3_head.webp','fig/v3_shell.webp','fig/v4_strands.webp','fig/v3_body.webp','fig/body2_n.webp'])get(f);get('terrain.txt','low');add('terrain.webp','image',{crossOrigin:'anonymous',fetchPriority:'low'})})})};
 const all=add('img/all-'+light+'.webp','image',{fetchPriority:'high'});all.onload=all.onerror=()=>__rest();setTimeout(__rest,2500)}
 </script>
 <title>Lucius — Automation engineer</title>
@@ -17,14 +23,14 @@ const all=add('img/all-'+light+'.webp','image',{fetchPriority:'high'});all.onloa
 <meta property="og:description" content="The portfolio of Lucius, an automation engineer who studies how businesses work and builds custom software that automates it.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://luciusjesperchloe.github.io/Portfolio-Website/">
-<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.min.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
-<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
-<link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.min.js">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Instrument+Serif:ital@0;1&display=swap"><link rel="preload" href="https://fonts.gstatic.com/s/instrumentserif/v5/jizHRFtNs2ka5fXjeivQ4LroWlx-6zAjjH7M.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="https://fonts.gstatic.com/s/inter/v21/UcC73FwrK3iLTeHuS_nVMrMxCp50SjIa1ZL7.woff2" as="font" type="font/woff2" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet" id="fonts" media="print"><script>{const l=document.getElementById("fonts"),on=()=>l.media="all";l.sheet?on():l.addEventListener("load",on)}</script>
+<script type="importmap">{"imports":{"three":"./lib/three.js","three/addons/loaders/GLTFLoader.js":"./lib/three-extras.js","three/addons/environments/RoomEnvironment.js":"./lib/three-extras.js"}}</script>
+<link rel="modulepreload" href="lib/three.js">
+<link rel="preload" href="lib/inter.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="lib/serif-italic.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="modulepreload" href="lib/three-extras.js" fetchpriority="low">
 <style>
+@font-face{font-family:Inter;font-weight:400 800;font-display:swap;src:url(lib/inter.woff2) format("woff2")}
+@font-face{font-family:"Instrument Serif";font-style:italic;font-display:swap;src:url(lib/serif-italic.woff2) format("woff2")}
+@font-face{font-family:"Instrument Serif";font-display:swap;src:url(lib/serif.woff2) format("woff2")}
 /* VOICE: cinematic, quiet confidence; one automation engineer showing work.
    IDEA: a showroom you descend into: a ring tunnel of work opens onto a curved gallery wall.
    PICTURE: WebGL tunnel of curved project cards, then a starry night sky lit by white light from behind the figure; a switch changes only the project pictures between dark and light.
@@ -209,6 +215,7 @@ body.inworks .foot,body.inworks:not(.indetail) #menu{display:none}
 
 <script type="module">
 import * as THREE from 'three';
+await window.__ext;__rest();await 0;const pic=window.__pic;
 {
 // ---------- Projects: change the wording here (or in ref/luai16/projects.json before building) ----------
 const TEAMS=["HR & people","Procurement","Operations","Sales","Compliance","Finance"],CATS=["Automation","AI","Data","SaaS","Design","Fintech"],TECHS=["TypeScript","JavaScript","React","Python","PostgreSQL","Fastify","Claude API","Ollama","scikit-learn"],LABELS={"process":"The process","automation":"What I automated","identityProcess":"The need","identityAutomation":"What I designed"};
@@ -417,18 +424,18 @@ function race(c,d){const g=c.getContext('2d'),k=c.width/1600,F='Inter, system-ui
  g.strokeStyle=d?'#34363a':'#bfc2bc';g.lineWidth=2;for(let i=0;i<=14;i+=2){const x=L+W*i/T0;g.beginPath();g.moveTo(x,762);g.lineTo(x,776);g.stroke();tx(i+(i?'':' s'),x,812,'400 24px',soft,i?'center':'left')}g.restore()}
 const shot=(i,d=dk())=>P[i].shots[d]||null;
 const PICSIZE={"img/onboarding-runs-dark.webp":[1600,931],"img/offers-dark.webp":[1600,931],"img/signed-offer.webp":[765,637],"img/employee-rules-dark.webp":[1600,931],"img/purchase-flow-dark.webp":[1600,931],"img/stock-rules-dark.webp":[1600,931],"img/what-next-dark.webp":[1600,931],"img/dashboards-dark.webp":[1600,931],"img/reconciliation-dark.webp":[1600,931],"img/website-dark.webp":[1600,931],"img/launch-film.webp":[1600,931]};
-const mark=n=>performance.mark('p:'+n);mark('script');const fontCss=document.getElementById('fonts'),fontsIn=Promise.race([new Promise(r=>{if(fontCss.media==='all')r();else for(const e of['load','error'])fontCss.addEventListener(e,r)}).then(()=>Promise.all(['500 40px Inter','600 40px Inter','italic 40px "Instrument Serif"','400 40px "Instrument Serif"'].map(f=>document.fonts.load(f)))).catch(()=>{}),new Promise(r=>setTimeout(r,5000))]);
+const mark=n=>performance.mark('p:'+n);mark('script');const fontsIn=Promise.race([Promise.all(['500 40px Inter','600 40px Inter','italic 40px "Instrument Serif"','400 40px "Instrument Serif"'].map(f=>document.fonts.load(f))).catch(()=>{}),new Promise(r=>setTimeout(r,5000))]);
 // one picture for one theme; asked for twice it loads once
 function shoot(i,d){const p=P[i];return p.wait[d]=p.wait[d]||new Promise(done=>{const got=im=>{p.shots[d]=im;const t=tex[d][i];if(t){t.dispose();t.image=im;t.needsUpdate=true}dirty=true;if(d===dk()&&tiles[i]&&tiles[i].k.dataset.ok)drawTile(i,1);if(d===dk()&&inDetail&&cur===i&&!p.big[d])mainShot();done()};
  if(!p.image){fontsIn.then(()=>{const c=document.createElement('canvas');c.width=880;c.height=512;race(c,d==='dark');got(c)});return}
- const im=new Image();im.onload=()=>im.decode().catch(()=>{}).then(()=>got(im));im.onerror=()=>{p.wait[d]=null;done()};im.src=p.image[d].replace('img/','img/small/')})}
+ const im=new Image();im.onload=()=>im.decode().catch(()=>{}).then(()=>got(im));im.onerror=()=>{p.wait[d]=null;done()};im.src=pic(p.image[d]).replace('img/','img/small/')})}
 for(const d of['dark','light'])P.forEach((p,i)=>{const c=document.createElement('canvas');c.width=8;c.height=5;const g=c.getContext('2d');g.fillStyle=BLANK[d];g.fillRect(0,0,8,5);const t=tex[d][i]=new T.Texture(c);t.needsUpdate=true;t.colorSpace=T.SRGBColorSpace;t.anisotropy=ren.capabilities.getMaxAnisotropy();t.wrapS=T.RepeatWrapping;t.repeat.x=-1});
 // this version of the pictures first, the other one once the figure is in (or after eight seconds)
 // the small copies: cut out of one picture, used until the sharp one of that project arrives
 const rough=async d=>{const im=new Image();im.src='img/all-'+d+'.webp';await im.decode();let k=0;P.forEach((p,i)=>{const at=p.image?k++:-1;if(p.shots[d])return;const W=im.width/4,H=im.height/4,c=document.createElement('canvas');if(at<0){c.width=880;c.height=512;race(c,d==='dark')}else{c.width=W;c.height=H;c.getContext('2d').drawImage(im,at%4*W,(at>>2)*H,W,H,0,0,W,H)}p.shots[d]=c;const t=tex[d][i];t.dispose();t.image=c;t.needsUpdate=true});dirty=true;mark('sprite')};
 const paintCards=()=>{const all=Promise.all(P.map((p,i)=>{const s=shoot(i,dk());return p.image?s:0}));all.then(()=>mark('cards'));Promise.all([all,Promise.race([figIn,new Promise(r=>setTimeout(r,8000))])]).then(()=>rough(dk()==='dark'?'light':'dark').catch(()=>{}));return all};
 // the large pictures: fetched when a visitor points at a project, and for the next and previous one, so they open sharp
-function bigShot(i,d=dk()){const p=P[i];if(!p.image)return Promise.resolve(null);p.bw=p.bw||{};return p.bw[d]=p.bw[d]||new Promise(done=>{fetch(p.image[d]).then(q=>{if(!q.ok)throw 0;return q.blob()}).then(b=>createImageBitmap(b)).then(im=>{p.big[d]=im;bigs.push([p,d]);for(let n=0;bigs.length>6&&n<bigs.length;){const[q,e]=bigs[n];if(q===p||inDetail&&Math.min((q.i-cur+N)%N,(cur-q.i+N)%N)<2){n++;continue}bigs.splice(n,1);q.big[e].close();q.big[e]=null;q.bw[e]=null}done(im)}).catch(()=>{p.bw[d]=null;done(null)})})}
+function bigShot(i,d=dk()){const p=P[i];if(!p.image)return Promise.resolve(null);p.bw=p.bw||{};return p.bw[d]=p.bw[d]||new Promise(done=>{fetch(pic(p.image[d])).then(q=>{if(!q.ok)throw 0;return q.blob()}).then(b=>createImageBitmap(b)).then(im=>{p.big[d]=im;bigs.push([p,d]);for(let n=0;bigs.length>6&&n<bigs.length;){const[q,e]=bigs[n];if(q===p||inDetail&&Math.min((q.i-cur+N)%N,(cur-q.i+N)%N)<2){n++;continue}bigs.splice(n,1);q.big[e].close();q.big[e]=null;q.bw[e]=null}done(im)}).catch(()=>{p.bw[d]=null;done(null)})})}
 const bigs=[];
 // the large picture of the open project
 function mainShot(){const p=P[cur],d=dk(),w=Math.min(1600,Math.round((dimg.clientWidth||640)*Math.min(devicePixelRatio,2)));{const h=Math.round(w/SHAPE);if(dimg.width!==w||dimg.height!==h){dimg.width=w;dimg.height=h}}dimg.setAttribute('aria-label',p.title+(p.image?', screen':': 14.9 seconds before, 0.054 seconds after'));dctx.fillStyle=BLANK[d];dctx.fillRect(0,0,w,dimg.height);
@@ -479,12 +486,12 @@ vec3 lift(vec3 c){float l=dot(c,vec3(.3,.6,.1));return c*(1.+LIFT*smoothstep(.01
  const tm=new T.MeshBasicMaterial({color:0x26304a,transparent:true,opacity:0,toneMapped:false});
  tm.onBeforeCompile=s=>{s.uniforms.uTh=TH;s.fragmentShader='uniform float uTh;\n'+s.fragmentShader.replace('#include <map_fragment>',`#include <map_fragment>
   vec2 r_=(vMapUv-vec2(.508,.385))/vec2(.058,.105);float w_=1.-smoothstep(.45,1.,length(r_));vec3 b_=mix(diffuseColor.rgb,texture2D(map,vMapUv+vec2(.098,.012)).rgb,w_*.9);float l_=dot(b_,vec3(.55,.35,.10));vec3 n_=vec3(.62,.70,.88)*pow(l_,2.0)*.72,d_=mix(vec3(.30,.27,.235),vec3(.93,.88,.79),pow(smoothstep(.0,.50,l_),.62));diffuseColor.rgb=mix(d_,n_,uTh);`)};floorMats.push(tm);
- ground=Promise.all([new T.TextureLoader().loadAsync('terrain.webp').then(async t=>{await t.image.decode().catch(()=>{});t.colorSpace=T.SRGBColorSpace;t.anisotropy=ren.capabilities.getMaxAnisotropy();tm.map=t;tm.color.set(0xffffff);tm.needsUpdate=true}).catch(e=>console.warn('ground picture failed',e)),makeTerrain(tm)]);
+ ground=Promise.all([__later.then(()=>new T.TextureLoader().loadAsync(pic('terrain.webp'))).then(async t=>{await t.image.decode().catch(()=>{});t.colorSpace=T.SRGBColorSpace;t.anisotropy=ren.capabilities.getMaxAnisotropy();tm.map=t;tm.color.set(0xffffff);tm.needsUpdate=true}).catch(e=>console.warn('ground picture failed',e)),makeTerrain(tm)]);
  gal.add(person);person.position.set(-.05,-.533,-1.1);
 }
 // ---------- landscape: one surface, the sand bowl and the rock the figure stands on (shape and light baked in Blender) ----------
 async function makeTerrain(mat){try{
- const q=await fetch('terrain.txt');if(!q.ok)throw Error(q.status);const H=new Int16Array(Uint8Array.from(atob(await q.text()),c=>c.charCodeAt(0)).buffer);
+ const q=await __get('terrain.txt');if(!q.ok)throw Error(q.status);const H=new Int16Array(Uint8Array.from(atob(await q.text()),c=>c.charCodeAt(0)).buffer);
  const NR=150,NA=256,RM=8,EX=.62,CZ=-1.1,LIM=GR+.12,pos=new Float32Array((NR+1)*NA*3),uv=new Float32Array((NR+1)*NA*2),ix=[];
  for(let i=0;i<=NR;i++)for(let j=0;j<NA;j++){const k=i*NA+j,rr=Math.pow(i/NR,1.65)*RM,an=j/NA*Math.PI*2;let x=rr*Math.cos(an),z=rr*Math.sin(an)+CZ;const d=Math.hypot(x,z);if(d>LIM){x*=LIM/d;z*=LIM/d}
   pos.set([x,H[k]/8000,z],k*3);const dz=z-CZ,e=Math.hypot(x,dz)+1e-9,p=Math.pow(e/RM,EX)/e;uv.set([.5+x*p/2,.5-dz*p/2],k*2);
@@ -533,10 +540,10 @@ function fill(i){cur=(i+N)%N;const p=P[cur];{const at=cur;bigShot(at).then(()=>{
  {const d=document.getElementById('dD'),own=p.id==='luai-identity';d.innerHTML='';[[own?LABELS.identityProcess:LABELS.process,p.process],[own?LABELS.identityAutomation:LABELS.automation,p.automation],...(p.teams.length?[['Made for',teamText(p)]]:[])].forEach(([l,t])=>{const b=document.createElement('b'),q=document.createElement('span');b.textContent=l;q.textContent=t;d.append(b,q)})}
  document.getElementById('drace').hidden=p.id!=='stock-count-check';
  document.getElementById('dTags').replaceChildren(...p.technologies.map(t=>{const e=document.createElement('span');e.textContent=t;return e}));
- const m=document.getElementById('dmore');m.replaceChildren(...p.moreImages.map((x,n)=>{const e=new Image();e.loading='lazy';e.decoding='async';e.alt=p.title+', another view';[e.width,e.height]=PICSIZE[x.any||x.dark];e.src=x.any||x[dk()];e._x=x;return e}))}
+ const m=document.getElementById('dmore');m.replaceChildren(...p.moreImages.map((x,n)=>{const e=new Image();e.loading='lazy';e.decoding='async';e.alt=p.title+', another view';[e.width,e.height]=PICSIZE[x.any||x.dark];e.src=pic(x.any||x[dk()]);e._x=x;return e}))}
 const teamText=p=>p.teams.length===TEAMS.length?'Every team':p.teams.join(' · ');
 // follows a theme change on whatever is open
-function reshoot(){P.forEach((p,i)=>shoot(i,dk()));tiles.forEach((t,i)=>{if(t.k.dataset.ok)drawTile(i,1)});if(inDetail){mainShot();document.querySelectorAll('#dmore img').forEach(e=>{if(!e._x.any)e.src=e._x[dk()]})}}
+function reshoot(){P.forEach((p,i)=>shoot(i,dk()));tiles.forEach((t,i)=>{if(t.k.dataset.ok)drawTile(i,1)});if(inDetail){mainShot();document.querySelectorAll('#dmore img').forEach(e=>{if(!e._x.any)e.src=pic(e._x[dk()])})}}
 function reveal(d0){const h=document.getElementById('dT'),name=h.firstChild,sub=h.querySelector('span'),w=document.createElement('b');w.style.font='inherit';w.setAttribute('role','text');w.setAttribute('aria-label',name.textContent);let n=0;
  name.textContent.split(' ').forEach((word,i)=>{if(i){w.append(' ');n++}const g=document.createElement('i');g.style.cssText='font-style:normal;display:inline-block;white-space:nowrap';g.setAttribute('aria-hidden','true');for(const c of word){const e=document.createElement('i');e.className='rv';e.style.fontStyle='normal';e.style.animationDelay=(d0+n++*.028)+'s';e.textContent=c;g.append(e)}w.append(g)});name.replaceWith(w);
  sub.className='rl';sub.style.animationDelay=(d0+.62)+'s';const ws=[];document.querySelectorAll('#dD>span').forEach(q=>{const t=q.textContent.split(' ');q.textContent='';t.forEach((x,i)=>{const e=document.createElement('span');e.className='rl';e.textContent=x;if(i)q.append(' ');q.append(e);ws.push(e)})});
@@ -649,7 +656,7 @@ function settle(m,n){const was=m.onBeforeCompile;m.customProgramCacheKey=()=>'fi
  sh.vertexShader='varying vec3 vSet;\n'+sh.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvSet=position;');
  sh.fragmentShader='uniform float uSet;varying vec3 vSet;\n'+GROW+sh.fragmentShader.replace('#include <clipping_planes_fragment>',`#include <clipping_planes_fragment>
  float lit_=0.;if(uSet<1.){vec3 c_=floor(vSet*230.);float n_=fract(sin(dot(c_,vec3(12.9898,78.233,37.719)))*43758.5453),g_=grow(vSet.y,uSet)-n_*.5;if(g_<0.)discard;lit_=1.-smoothstep(0.,.22,g_);}`).replace('#include <opaque_fragment>','outgoingLight+=vec3(.55,.68,1.)*lit_*lit_*1.1;\n#include <opaque_fragment>')};m.needsUpdate=true}
-async function loadStars(){const q=await fetch('stars.txt');if(!q.ok)throw Error('stars '+q.status);const D=new Uint8Array(await new Response(new Blob([Uint8Array.from(atob(await q.text()),c=>c.charCodeAt(0))]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer()),hl=new DataView(D.buffer).getUint32(0,true),{n,B,jn,lo,tint,hi}=JSON.parse(new TextDecoder().decode(D.subarray(4,4+hl))),p=k=>D.subarray(4+hl+k*n,4+hl+k*n+n);
+async function loadStars(){const q=await __get('stars.txt');if(!q.ok)throw Error('stars '+q.status);const D=new Uint8Array(await new Response(new Blob([Uint8Array.from(atob(await q.text()),c=>c.charCodeAt(0))]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer()),hl=new DataView(D.buffer).getUint32(0,true),{n,B,jn,lo,tint,hi}=JSON.parse(new TextDecoder().decode(D.subarray(4,4+hl))),p=k=>D.subarray(4+hl+k*n,4+hl+k*n+n);
  const root=new T.Group(),bs=B.map(([name,,j,t,q_,s])=>{const o=j?new T.Bone():new T.Object3D();o.name=name;if(t)o.position.fromArray(t);if(q_)o.quaternion.fromArray(q_);if(s)o.scale.fromArray(s);return o});B.forEach((b,i)=>(b[1]<0?root:bs[b[1]]).add(bs[i]));root.updateMatrixWorld(true);
  const sk=new T.Skeleton(jn.map(i=>bs[i]));sk.computeBoneTexture();
  const pos=new Float32Array(n*3),nor=new Float32Array(n*3),col=new Float32Array(n*3),bn=new Float32Array(n*4),hr=new Float32Array(n),at=[0,0,0],v=new T.Vector3();let sd=11;const rnd=()=>(sd=sd*16807%2147483647)/2147483647;
@@ -825,8 +832,9 @@ async function unpackFigure(txt){// figure.txt -> .glb: undo gzip, differences a
  const J=new TextEncoder().encode(JSON.stringify(g)),jn=(J.length+3)&~3,O=new Uint8Array(28+jn+at),d=new DataView(O.buffer);O.fill(32,20,20+jn);O.set(J,20);[[0,0x46546C67],[4,2],[8,O.length],[12,jn],[16,0x4E4F534A],[20+jn,at],[24+jn,0x004E4942]].forEach(([p,x])=>d.setUint32(p,x,true));bl.forEach(([p,u])=>O.set(u,28+jn+p));return O.buffer}
 const unpackAway=txt=>new Promise((ok,no)=>{const u=URL.createObjectURL(new Blob([near+'\n'+unpackFigure+'\nonmessage=async e=>{try{const b=await unpackFigure(e.data);postMessage(b,[b])}catch(x){postMessage(null)}}'])),w=new Worker(u);w.onmessage=e=>{w.terminate();URL.revokeObjectURL(u);e.data?ok(e.data):no(Error('unpack'))};w.onerror=no;w.postMessage(txt)}).catch(()=>unpackFigure(txt));// in a worker, or here if the browser refuses one
 async function loadAvatar(){try{
- const {GLTFLoader}=await loader;const res=await fetch(FIGURE);if(!res.ok)throw Error('figure '+res.status);
- const g=await new GLTFLoader().parseAsync(await unpackAway(await res.text()),''),av=g.scene;
+ const {GLTFLoader}=await loader;const res=await __get(FIGURE);if(!res.ok)throw Error('figure '+res.status);
+ const skins={},own=Promise.all(['fig/v3_head.webp','fig/v3_shell.webp','fig/v4_strands.webp','fig/v3_body.webp','fig/body2_n.webp'].map(async f=>{try{const q=await __get(f);if(q.ok)skins[f]=URL.createObjectURL(await q.blob())}catch(e){}})),glb=await unpackAway(await res.text());await own;
+ const g=await new GLTFLoader(new T.LoadingManager().setURLModifier(u=>skins[u]||pic(u))).parseAsync(glb,''),av=g.scene;for(const u of Object.values(skins))URL.revokeObjectURL(u);
  av.traverse(o=>{if(!o.isMesh)return;o.castShadow=true;o.receiveShadow=true;o.frustumCulled=false;[].concat(o.material).forEach(m=>{const n=m.name.replace(/[._]?\d+$/,'');m.envMapIntensity=.7;if(m.map)m.map.anisotropy=8;
   if(n==='hair'){m.side=T.DoubleSide;m.alphaTest=.4;m.alphaToCoverage=true;
    // keep the modelled hair normals on both sides of each strand, so light from behind does not leak through
@@ -844,7 +852,8 @@ async function loadAvatar(){try{
 try{history.scrollRestoration='manual'}catch(e){}
 const loader=import('three/addons/loaders/GLTFLoader.js');loader.catch(()=>{});const avatar=loadAvatar();
 __rest();const sharp=paintCards();const ready=Promise.race([Promise.all([Promise.race([fontsIn,new Promise(r=>setTimeout(r,250))]),Promise.race([rough(dk()).catch(()=>sharp),sharp])]),new Promise(r=>setTimeout(r,700))]);fontsIn.then(()=>mark('fonts'));
-ready.then(async()=>{mark('ready');build();mark('built');resize();onScroll();await ren.compileAsync(cards[0],cam,scene);const l=document.getElementById('load');l.style.opacity=0;setTimeout(()=>l.remove(),700);t0=performance.now();prepare();requestAnimationFrame(frame)});
+build();mark('built');resize();onScroll();const card1=ren.compileAsync(cards[0],cam,scene).catch(()=>{});
+ready.then(async()=>{mark('ready');await card1;mark('shown');const l=document.getElementById('load');l.style.opacity=0;setTimeout(()=>l.remove(),700);t0=performance.now();prepare();requestAnimationFrame(frame)});
 }
 </script>
 </body>
