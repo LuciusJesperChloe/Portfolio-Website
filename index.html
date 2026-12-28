@@ -11,7 +11,7 @@ const ext=window.__ext=new Promise(r=>{const t=new Image(),is=ok=>{window.__pic=
 // Files are asked for early here; __get hands over the one on its way, or asks for it.
 let open2;const later=window.__later=new Promise(r=>open2=r);let inCards=0;
 const early={},get=(f,priority)=>{const u=__pic(f);early[u]=fetch(u,{priority:priority||'auto'});early[u].catch(()=>{})};window.__get=async f=>{const u=__pic(f);if(!early[u])await later;const r=early[u];delete early[u];return r?r.catch(()=>fetch(u)):fetch(u)};
-window.__rest=()=>{if(gone++)return;ext.then(()=>{for(const n of ["luai","onboarding","offer-designer","employee-records","purchase-request","stock-count","supplier-updates","dashboards","why","forecast","policy","ai-match","ai-analyst","control-center","identity"]){const l=add('img/small/'+n+'-'+light+'.webp','image',{fetchPriority:'high'});l.onload=l.onerror=()=>{if(++inCards===10)open2()}}get('stars.txt');setTimeout(open2,3000);later.then(()=>{for(const f of['figure-v3.txt','fig/v3_head.webp','fig/v3_shell.webp','fig/v4_strands.webp','fig/v3_body.webp','fig/body2_n.webp'])get(f);get('terrain.txt','low');add('terrain.webp','image',{crossOrigin:'anonymous',fetchPriority:'low'})})})};
+window.__rest=()=>{if(gone++)return;ext.then(()=>{for(const n of ["luai","onboarding","offer-designer","employee-records","purchase-request","stock-count","supplier-updates","dashboards","why","forecast","policy","ai-match","ai-analyst","control-center","identity"]){const l=add('img/small/'+n+'-'+light+'.webp','image',{fetchPriority:'high'});l.onload=l.onerror=()=>{if(++inCards===10)open2()}}get('stars.txt');setTimeout(open2,3000);later.then(()=>{for(const f of['figure-v4.txt','fig/v5_head.webp','fig/v5_shell.webp','fig/v5_strands.webp','fig/v5_body.webp','fig/body2_n.webp'])get(f);get('terrain.txt','low');add('terrain.webp','image',{crossOrigin:'anonymous',fetchPriority:'low'})})})};
 const all=add('img/all-'+light+'.webp','image',{fetchPriority:'high'});all.onload=all.onerror=()=>__rest();setTimeout(__rest,2500)}
 </script>
 <title>Lucius — Automation engineer</title>
@@ -500,7 +500,7 @@ async function makeTerrain(mat){try{
 }catch(e){console.warn('terrain failed',e)}}
 
 // figure: realistic avatar of Lucius, loaded below (rigged mesh + motion-captured walk)
-const person=new T.Group(),FIGURE='figure-v3.txt';let rig=null;
+const person=new T.Group(),FIGURE='figure-v4.txt';let rig=null;
 
 // ---------- state ----------
 let vw=1,vh=1,prog=0,sp=0,yaw=0,yawT=0,drag=null,mx=0,my=0,smx=0,smy=0,t0=performance.now(),hover=-1,inDetail=false,inWorks=false,fly=null,wallF=1,cur=0;
@@ -761,9 +761,9 @@ function makeRig(av){
  // cloth and hair trail behind the body
  const U={hair:{value:V(0,0,0)},hem:{value:0},leg:{value:V(0,0,0)}};
  const dress=root=>root.traverse(o=>{if(!o.isMesh)return;const m=o.material,n=(m.name||'').replace(/\.\d+$/,'');const add=(decl,body)=>{const was=m.onBeforeCompile;m.customProgramCacheKey=()=>'fig-'+n;m.onBeforeCompile=(sh,r_)=>{if(was)was.call(m,sh,r_);Object.assign(sh.uniforms,{uHair:U.hair,uHem:U.hem,uLeg:U.leg,uW:WIND,uWs:WSIDE});sh.vertexShader=decl+'uniform vec3 uHair;uniform float uHem;uniform vec3 uLeg;\n'+sh.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\n'+body)};m.needsUpdate=true};
-  if(n==='hair'||n==='haircap'){if(n==='hair')hairM=o;add(BLOW,'float k_=smoothstep(1.74,1.50,position.y);k_*=k_;'+(n==='hair'?'if(uv.x>.5)k_=max(k_*.8,uv.y*uv.y);':'k_*=.45;')+'transformed+=uHair*k_+blow(position,k_);')}
+  if(n==='hair'||n==='haircap'){if(n==='hair')hairM=o;add(BLOW,'float k_=smoothstep(1.74,1.50,position.y);k_*=k_;'+(n==='hair'?'k_=max(k_*.8,uv.y*uv.y*mix(1.,.22,smoothstep(1.725,1.775,position.y)));\n#ifdef USE_COLOR\nk_*=mix(.35,1.,smoothstep(.42,.58,color.r));\n#endif\n':'k_*=.45;')+'transformed+=uHair*k_+blow(position,k_);')}
   // the orange light behind the figure must not shine through gaps in the hair
-  if(n==='head'||n==='haircap'){const w0=m.onBeforeCompile;m.customProgramCacheKey=()=>'fig-'+n;m.onBeforeCompile=(sh,r_)=>{w0.call(m,sh,r_);sh.fragmentShader=sh.fragmentShader.replace('#include <lights_fragment_end>','#include <lights_fragment_end>\nreflectedLight.directDiffuse.r=min(reflectedLight.directDiffuse.r,reflectedLight.directDiffuse.g*'+(n==='head'?'2.1':'1.7')+');')};m.needsUpdate=true}
+  if(n==='head'||n==='haircap'){const w0=m.onBeforeCompile;m.customProgramCacheKey=()=>'fig-'+n;m.onBeforeCompile=(sh,r_)=>{w0.call(m,sh,r_);sh.fragmentShader=sh.fragmentShader.replace('#include <lights_fragment_end>','#include <lights_fragment_end>\nreflectedLight.directDiffuse.r=min(reflectedLight.directDiffuse.r,reflectedLight.directDiffuse.g*'+(n==='head'?'2.1);float lk_=smoothstep(.015,.12,diffuseColor.g);reflectedLight.directSpecular*=lk_*.55;reflectedLight.indirectSpecular*=lk_;totalEmissiveRadiance*=lk_;vec3 wn_=inverseTransformDirection(normal,viewMatrix);reflectedLight.indirectDiffuse+=diffuseColor.rgb*vec3(1.,.90,.82)*.17*smoothstep(.0,.9,-wn_.y);':'1.7);'))};m.needsUpdate=true}
   if(n==='sweater')add('','float k_=smoothstep(1.34,.96,position.y)*smoothstep(.245,.19,abs(position.x));float a_=uHem*k_;float c_=cos(a_),s_=sin(a_);transformed.xz=vec2(c_*transformed.x+s_*transformed.z,-s_*transformed.x+c_*transformed.z);');
   if(n==='trousers'||n==='seams')add('','float k_=smoothstep(.80,.40,position.y)*smoothstep(.06,.24,position.y);transformed+=uLeg*k_;');settle(m,n)});dress(av);
  const wob=(t,a,b,c)=>Math.sin(t*a)*.5+Math.sin(t*b+1.7)*.32+Math.sin(t*c+4.1)*.18;
@@ -833,14 +833,14 @@ async function unpackFigure(txt){// figure.txt -> .glb: undo gzip, differences a
 const unpackAway=txt=>new Promise((ok,no)=>{const u=URL.createObjectURL(new Blob([near+'\n'+unpackFigure+'\nonmessage=async e=>{try{const b=await unpackFigure(e.data);postMessage(b,[b])}catch(x){postMessage(null)}}'])),w=new Worker(u);w.onmessage=e=>{w.terminate();URL.revokeObjectURL(u);e.data?ok(e.data):no(Error('unpack'))};w.onerror=no;w.postMessage(txt)}).catch(()=>unpackFigure(txt));// in a worker, or here if the browser refuses one
 async function loadAvatar(){try{
  const {GLTFLoader}=await loader;const res=await __get(FIGURE);if(!res.ok)throw Error('figure '+res.status);
- const skins={},own=Promise.all(['fig/v3_head.webp','fig/v3_shell.webp','fig/v4_strands.webp','fig/v3_body.webp','fig/body2_n.webp'].map(async f=>{try{const q=await __get(f);if(q.ok)skins[f]=URL.createObjectURL(await q.blob())}catch(e){}})),glb=await unpackAway(await res.text());await own;
+ const skins={},own=Promise.all(['fig/v5_head.webp','fig/v5_shell.webp','fig/v5_strands.webp','fig/v5_body.webp','fig/body2_n.webp'].map(async f=>{try{const q=await __get(f);if(q.ok)skins[f]=URL.createObjectURL(await q.blob())}catch(e){}})),glb=await unpackAway(await res.text());await own;
  const g=await new GLTFLoader(new T.LoadingManager().setURLModifier(u=>skins[u]||pic(u))).parseAsync(glb,''),av=g.scene;for(const u of Object.values(skins))URL.revokeObjectURL(u);
  av.traverse(o=>{if(!o.isMesh)return;o.castShadow=true;o.receiveShadow=true;o.frustumCulled=false;[].concat(o.material).forEach(m=>{const n=m.name.replace(/[._]?\d+$/,'');m.envMapIntensity=.7;if(m.map)m.map.anisotropy=8;
   if(n==='hair'){m.side=T.DoubleSide;m.alphaTest=.4;m.alphaToCoverage=true;
    // keep the modelled hair normals on both sides of each strand, so light from behind does not leak through
    m.onBeforeCompile=s=>{s.fragmentShader=s.fragmentShader.replace('#include <normal_fragment_begin>','float faceDirection=1.0;vec3 normal=normalize(vNormal);vec3 nonPerturbedNormal=normal;').replace('#include <lights_fragment_end>','#include <lights_fragment_end>\nreflectedLight.directSpecular*=.16;float hl=dot(reflectedLight.directDiffuse,vec3(.333));reflectedLight.directDiffuse=mix(vec3(hl),reflectedLight.directDiffuse,.88)*smoothstep(-.35,.55,dot(normal,normalize(vViewPosition)));reflectedLight.directDiffuse.r=min(reflectedLight.directDiffuse.r,reflectedLight.directDiffuse.g*1.85);')};if(m.map){m.map.generateMipmaps=true}m.transparent=false;m.envMapIntensity=.22;m.roughness=.62;m.color.setRGB(.80,.76,.78);o.receiveShadow=false;o.castShadow=false}
-  if(n==='head'||n==='body'){m.color.setRGB(.74,.64,.57);m.emissive.setRGB(.028,.019,.014)}
-  if(n==='haircap'){m.side=T.DoubleSide;m.transparent=false;m.alphaTest=.45;m.alphaToCoverage=true;m.envMapIntensity=.16;m.roughness=.7;m.onBeforeCompile=s=>{s.fragmentShader=s.fragmentShader.replace('#include <lights_fragment_end>','#include <lights_fragment_end>\nreflectedLight.directSpecular*=.22;')};m.color.setRGB(1,.97,.98);o.castShadow=true}
+  if(n==='head'||n==='body'){m.color.setRGB(.83,.675,.575);m.emissive.setRGB(.022,.014,.010)}
+  if(n==='haircap'){m.side=T.DoubleSide;m.transparent=false;m.alphaTest=.32;m.alphaToCoverage=true;m.envMapIntensity=.05;m.roughness=.7;m.onBeforeCompile=s=>{s.fragmentShader=s.fragmentShader.replace('#include <lights_fragment_end>','#include <lights_fragment_end>\nreflectedLight.directSpecular*=.12;')};m.color.setRGB(.78,.75,.76);o.castShadow=true}
   if(n==='sweater'){m.side=T.DoubleSide;m.color.setRGB(.78,.77,.76);m.envMapIntensity=.6;m.emissive.setRGB(.022,.023,.026)}if(n==='trousers'){m.side=T.DoubleSide;m.envMapIntensity=.7}if(n==='shoe')o.receiveShadow=false;if(n==='seams'){m.side=T.DoubleSide;o.castShadow=false}
   if(n==='seams'){m.side=T.DoubleSide;o.castShadow=false}
   if(n==='shoe')m.envMapIntensity=.6;
